@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>لوحة تحكم المدير - متطورة</title>
+    <style>
+      /* Reset */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        transition: all 0.3s ease;
+      }
+      body {
+        display: flex;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+        color: #2c3e50;
+        overflow-x: hidden;
+      }
+      /* Sidebar */
+      .sidebar {
+        width: 240px;
+        background: #34495e;
+        color: #ecf0f1;
+        display: flex;
+        flex-direction: column;
+        padding: 25px 20px;
+        box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        height: 100vh;
+        animation: slideInLeft 0.5s ease forwards;
+        gap: 20px;
+      }
+      @keyframes slideInLeft {
+        from {
+          transform: translateX(-100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .sidebar h2 {
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin-bottom: 40px;
+        text-align: center;
+        letter-spacing: 1.2px;
+      }
+      .sidebar a {
+        color: #ecf0f1;
+        text-decoration: none;
+        padding: 14px 20px;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        display: block;
+        box-shadow: inset 0 0 0 0 #2980b9;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+      }
+      .sidebar a:hover {
+        box-shadow: inset 200px 0 0 0 #2980b9;
+        transform: translateX(-5px);
+        font-weight: 600;
+      }
+
+      /* Main content */
+      .main-content {
+        margin-right: 240px;
+        padding: 30px 40px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 35px;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #ccc;
+        animation: fadeInDown 0.7s ease forwards;
+      }
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      header h1 {
+        font-weight: 700;
+        font-size: 2rem;
+        color: #34495e;
+      }
+      header .user-info {
+        font-size: 1rem;
+        color: #555;
+      }
+      header .user-info a {
+        color: #2980b9;
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 10px;
+      }
+      header .user-info a:hover {
+        text-decoration: underline;
+      }
+
+      /* Stats cards grid */
+      .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 25px;
+        animation: fadeInUp 0.7s ease 0.2s forwards;
+        opacity: 0;
+      }
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.07);
+        padding: 30px 25px;
+        text-align: center;
+        cursor: default;
+        position: relative;
+        overflow: hidden;
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        width: 120%;
+        height: 120%;
+        background: linear-gradient(45deg, #3498db, #2980b9);
+        top: 100%;
+        left: -10%;
+        transform: rotate(25deg);
+        transition: top 0.5s ease;
+        z-index: 0;
+      }
+      .card:hover::before {
+        top: -20%;
+      }
+      .card:hover {
+        box-shadow: 0 25px 40px rgba(0, 0, 0, 0.15);
+        transform: translateY(-10px);
+        color: white;
+      }
+      .card h3 {
+        position: relative;
+        z-index: 1;
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+      }
+      .card p {
+        position: relative;
+        z-index: 1;
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+      }
+
+      /* Chart container */
+      .chart-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.07);
+        padding: 25px 30px;
+        max-width: 700px;
+        animation: fadeInUp 0.7s ease 0.4s forwards;
+        opacity: 0;
+      }
+      .chart-container h2 {
+        margin-bottom: 20px;
+        font-weight: 700;
+        color: #34495e;
+        text-align: center;
+      }
+
+      /* Recent activity */
+      .recent-activity {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 15px 25px rgba(0, 0, 0, 0.07);
+        padding: 25px 30px;
+        max-width: 700px;
+        animation: fadeInUp 0.7s ease 0.6s forwards;
+        opacity: 0;
+      }
+      .recent-activity h2 {
+        margin-bottom: 18px;
+        color: #34495e;
+        font-weight: 700;
+        text-align: center;
+      }
+      .recent-activity ul {
+        list-style: none;
+        max-height: 220px;
+        overflow-y: auto;
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: #2980b9 #f0f4f8;
+      }
+      .recent-activity ul::-webkit-scrollbar {
+        width: 8px;
+      }
+      .recent-activity ul::-webkit-scrollbar-track {
+        background: #f0f4f8;
+        border-radius: 10px;
+      }
+      .recent-activity ul::-webkit-scrollbar-thumb {
+        background-color: #2980b9;
+        border-radius: 10px;
+        border: 2px solid #f0f4f8;
+      }
+      .recent-activity ul li {
+        padding: 12px 10px;
+        border-bottom: 1px solid #e1e8f0;
+        font-size: 1rem;
+        color: #555;
+        cursor: default;
+        transition: background-color 0.3s ease;
+      }
+      .recent-activity ul li:hover {
+        background-color: #ecf0fb;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="sidebar">
+      <h2>لوحة التحكم</h2>
+      <a href="#">الصفحة الرئيسية</a>
+      <a href="#">إدارة المستخدمين</a>
+      <a href="#">إدارة الحضور</a>
+      <a href="#">إدارة القاعات</a>
+      <a href="#">التقارير</a>
+      <a href="#">الإعدادات</a>
+    </nav>
+
+    <main class="main-content">
+      <header>
+        <h1>مرحباً بك، المدير محمد</h1>
+        <div class="user-info">
+          محمد | <a href="#" onclick="alert('تم تسجيل الخروج');">تسجيل خروج</a>
+        </div>
+      </header>
+
+      <section class="stats-cards">
+        <div class="card">
+          <h3>عدد الحاضرين اليوم</h3>
+          <p id="presentCount">120</p>
+        </div>
+        <div class="card">
+          <h3>عدد الغائبين</h3>
+          <p id="absentCount">15</p>
+        </div>
+        <div class="card">
+          <h3>عدد القاعات المفتوحة</h3>
+          <p id="roomsCount">5</p>
+        </div>
+        <div class="card">
+          <h3>تنبيهات النظام</h3>
+          <p id="alertsCount">3</p>
+        </div>
+      </section>
+
+      <section class="chart-container">
+        <h2>نسبة الحضور الشهري</h2>
+        <canvas id="attendanceChart"></canvas>
+      </section>
+
+      <section class="recent-activity">
+        <h2>الأحداث الأخيرة</h2>
+        <ul id="recentEvents">
+          <li>تم تسجيل حضور الطالب: أحمد علي</li>
+          <li>فشل التعرف على وجه الطالب: يوسف محمد</li>
+          <li>تم تحديث بيانات القاعة رقم 3</li>
+          <li>تم إرسال تنبيه تأخير للطالب: سارة خالد</li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Chart.js مكتبة -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const ctx = document.getElementById("attendanceChart").getContext("2d");
+      const attendanceChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"],
+          datasets: [
+            {
+              label: "نسبة الحضور %",
+              data: [85, 90, 78, 88, 95, 92],
+              backgroundColor: "#2980b9",
+              borderRadius: 8,
+              barPercentage: 0.6,
+              categoryPercentage: 0.5,
+            },
+          ],
+        },
+        options: {
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                stepSize: 10,
+                color: "#34495e",
+                font: { weight: "600" },
+              },
+              grid: { color: "#ecf0f1" },
+            },
+            x: {
+              ticks: { color: "#34495e", font: { weight: "600" } },
+              grid: { display: false },
+            },
+          },
+          plugins: {
+            legend: { display: false },
+          },
+          responsive: true,
+          maintainAspectRatio: false,
+        },
+      });
+      let attendanceChart;
+
+      function renderChart() {
+        const ctx = document.getElementById("attendanceChart").getContext("2d");
+
+        // إذا كان الرسم موجودًا مسبقًا، نقوم بتدميره
+        if (attendanceChart) {
+          attendanceChart.destroy();
+        }
+
+        attendanceChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"],
+            datasets: [
+              {
+                label: "نسبة الحضور %",
+                data: [85, 90, 88, 92, 87, 91],
+                backgroundColor: "#3498db",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100, // تحديد الحد الأعلى للمقياس
+                ticks: {
+                  stepSize: 10,
+                },
+              },
+            },
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
